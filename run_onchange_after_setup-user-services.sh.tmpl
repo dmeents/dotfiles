@@ -1,0 +1,23 @@
+#!/bin/bash
+# Enable the user services whose config this repo tracks. Sorts after the
+# package installer and setup-k3s, which provide what they need (swh-plugins,
+# kubectl, the headlamp service). Re-runs only when this script changes.
+set -uo pipefail
+
+units=(headlamp-forward.service)
+{{- if eq .machine_type "desktop" }}
+units+=(filter-chain.service) # headphone boost
+{{- end }}
+
+if ! systemctl --user daemon-reload; then
+    echo "==> no user session bus; from the desktop session run:" >&2
+    echo "    systemctl --user enable --now ${units[*]}" >&2
+    exit 1
+fi
+
+failed=0
+for unit in "${units[@]}"; do
+    echo "==> Enabling $unit"
+    systemctl --user enable --now "$unit" || failed=1
+done
+exit "$failed"

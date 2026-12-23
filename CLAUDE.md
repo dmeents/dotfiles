@@ -59,9 +59,9 @@ hyprctl reload             # Reload Hyprland after config changes
 
 ## Architecture
 
-### Desktop (provided by the spin — NOT tracked)
+### Desktop (mostly provided by the spin)
 
-Hyprland config (`~/.config/hypr/*.lua`), kitty, GTK/Qt theming, and portals come from `cachyos-hypr-noctalia` via `/etc/skel`. Hyprland autostarts Noctalia **v5** (`noctalia`, with an isolated config/state home). Most of this stays outside the repo — edit it live; only files worth version-controlling (e.g. the Noctalia autostart/keybinds tweaks below) are added here. The old v4 shell (`noctalia-shell`/`noctalia-qs`, Quickshell, launched via `qs -c noctalia-shell`) has been fully retired.
+The Hyprland config (`~/.config/hypr/hyprland.lua` and `config/*.lua`) starts from the spin but **is tracked** here in full. kitty, GTK/Qt theming, and portals come from `cachyos-hypr-noctalia` via `/etc/skel`. Hyprland autostarts Noctalia **v5** (`noctalia`, with an isolated config/state home). Most of this stays outside the repo — edit it live; only files worth version-controlling are added here. The old v4 shell (`noctalia-shell`/`noctalia-qs`, Quickshell, launched via `qs -c noctalia-shell`) has been fully retired.
 
 ### Tracked configs
 
@@ -72,7 +72,13 @@ Hyprland config (`~/.config/hypr/*.lua`), kitty, GTK/Qt theming, and portals com
 - `dot_config/dxvk.conf` — gaming (DXVK) tweaks (input latency, VSync, GPL). Only read because `dot_config/environment.d/gaming.conf` sets `DXVK_CONFIG_FILE` to it; DXVK otherwise auto-loads only a `dxvk.conf` in the game's CWD.
 - `dot_config/environment.d/gaming.conf` — GPU/gaming session env vars (`DXVK_CONFIG_FILE`, `DXVK_STATE_CACHE_PATH`, `AMD_VULKAN_ICD=RADV`, `VKD3D_CONFIG`). Imported by systemd into the uwsm session and pushed to the activation env by `autostart.lua`, so games launched from Hyprland inherit them. Obsolete knobs from the old pre-v5 `environment.conf` (`RADV_PERFTEST`, `DXVK_ASYNC`, `WINE_CPU_TOPOLOGY`) are deliberately omitted — see the file's comments.
 - `dot_config/millennium/create_config.json` — seeds Millennium's config (active theme = Material-Theme, Source color = Matugen, plus theme tweaks). `create_` so Millennium owns it afterwards. See "Steam theming" below.
-- `dot_config/systemd/user/` — a Hyprland uwsm service-timeout override.
+- `dot_config/systemd/user/` — a Hyprland uwsm service-timeout override, a baloo override, and `headlamp-forward.service` (keeps `localhost:8080` forwarded to Headlamp).
+- `dot_config/pipewire/filter-chain.conf.d/headphone-boost.conf` — "Headphones (Boosted)" sink: gain into a limiter from `swh-plugins`, run by `filter-chain.service`. Desktop only (gated in `.chezmoiignore`) because it targets the onboard audio device by PCI address.
+- `run_onchange_after_setup-user-services.sh.tmpl` — enables the tracked user services above that need it (`headlamp-forward`, and `filter-chain` on the desktop).
+- `dot_cargo/config.toml` + `dot_config/sccache/config.tmpl` — shared Rust compile cache. Keep the `sccache` package in the manifest while `rustc-wrapper` is set: without it every cargo build fails.
+- `run_onchange_after_set-default-browser.sh` — makes Zen the default via `xdg-mime`. `mimeapps.list` is not tracked: skel ships one and apps keep editing it.
+- `dot_config/fish/functions/` — personal fish functions. `config.fish` belongs to skel and is not tracked; use `dot_fish_profile`.
+- `dot_config/git/ignore`, `dot_config/private_kiorc` — global gitignore; KDE delete confirmation off.
 - `dot_config/autostart/solaar.desktop` — XDG autostart entry that launches Solaar (Logitech device manager, in the manifest) at login via `solaar --window=hide` (starts hidden to the tray). The spin runs under UWSM, whose `wayland-session-xdg-autostart@hyprland.desktop.target` processes `~/.config/autostart`, so this is the correct autostart path rather than `hypr/config/autostart.lua` (see that file's header comment).
 - `dot_fish_profile`, `dot_bashrc`, `dot_gitconfig`, `dot_config/starship.toml`, `dot_abcde.conf` — shell/tool configs (static; Linux-only).
 - `run_onchange_after_install-usb-wake-rule.sh` — codified system-level fix: installs `/etc/udev/rules.d/50-usb-keyboard-wake.rules` (via sudo) arming USB remote-wakeup on the `0424:4206` USB4206 hub chain the keyboard hangs off, so a keypress wakes the box from deep sleep. The keyboard and xHCI controller are armed by default but the intermediate hubs aren't, which breaks wake-signal propagation. Matches product `4206` only, to avoid arming the sibling USB7206 hub (`0424:7206`, the 2.5G LAN) for wake-on-LAN.
@@ -83,7 +89,8 @@ A lean single-node **k3s** cluster on this workstation, the substrate for GitHub
 
 - `k3s-bin` + `helm` (AUR/repo, in the manifest) — the `k3s-bin` package ships only `/usr/bin/k3s` (no `kubectl` symlink like the upstream installer), so the setup script creates the client symlinks. `helm` drives the in-cluster tooling.
 - `run_onchange_after_setup-k3s.sh` — system-level setup: symlinks `kubectl`/`crictl`/`ctr` → `k3s` in `/usr/local/bin` (sudo), writes `/etc/rancher/k3s/config.yaml` (disables Traefik + ServiceLB — nothing here needs them — and sets `write-kubeconfig-mode: 0644`), enables/starts (or restarts, on config change) `k3s.service`, waits for the API, seeds `~/.kube/config` if absent, then installs **Headlamp** (see below) via helm. Sorts after the package installer so k3s + helm are present first.
-- **Headlamp** — lightweight CNCF web dashboard, `helm upgrade --install` into the `headlamp` namespace, plus a `headlamp-admin` cluster-admin ServiceAccount for token login. Chosen over Rancher: Rancher caps at k8s 1.35 (this cluster is newer) and needs cert-manager + ingress; Headlamp needs neither. No ingress — reach it via `kubectl -n headlamp port-forward svc/headlamp 8080:80`, then log in with `kubectl -n headlamp create token headlamp-admin`.
+- `run_onchange_after_setup-firewall.sh` — ufw: allows routed traffic plus the k3s pod/service networks (`10.42.0.0/16`, `10.43.0.0/16`). Other ufw rules are not managed here.
+- **Headlamp** — lightweight CNCF web dashboard, `helm upgrade --install` into the `headlamp` namespace, plus a `headlamp-admin` cluster-admin ServiceAccount for token login. Chosen over Rancher: Rancher caps at k8s 1.35 (this cluster is newer) and needs cert-manager + ingress; Headlamp needs neither. No ingress — `headlamp-forward.service` keeps it on `http://localhost:8080`, then log in with `kubectl -n headlamp create token headlamp-admin`.
 - **Not managed here:** the ARC install itself (CRDs, controller, runner scale sets) is applied into the cluster separately (helm/kubectl) — another workstream owns it. This repo owns the k3s substrate + cluster tooling (Headlamp).
 - Only up while this workstation is powered on (single-node, on the desktop). API reachable at `https://127.0.0.1:6443`.
 

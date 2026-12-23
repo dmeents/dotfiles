@@ -175,8 +175,9 @@ enabled = true
 action = "screen_off"
 timeout = 300.0
 
+# Laptop only: the desktop hosts the k3s CI runners and must not suspend when idle.
 [idle.behavior.lock-and-suspend]
-enabled = true
+enabled = {{ eq .machine_type "laptop" }}
 action = "lock_and_suspend"
 timeout = 1800.0
 

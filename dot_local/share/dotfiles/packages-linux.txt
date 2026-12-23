@@ -24,6 +24,7 @@ chromium
 claude-code
 # Official Claude desktop app (cachyos repo), alongside the claude-code CLI above.
 claude-desktop
+ctop
 cups
 dart-sass
 dbeaver
@@ -37,6 +38,8 @@ file-roller
 firefox
 fuse2
 ghostty
+# Needed by the lfs filter in dot_gitconfig.
+git-lfs
 github-cli
 gitkraken
 gnome-keyring
@@ -48,10 +51,14 @@ helm
 k3s-bin
 kleopatra
 konsole
+lazydocker
+lutris
 meld
 millennium
+mingw-w64-gcc
 mold
 noto-color-emoji-fontconfig
+ollama-rocm
 opendesktop-fonts
 otf-monaspace-nerd
 plexamp-appimage
@@ -61,11 +68,15 @@ proton-vpn-gtk-app
 python-httpx
 python-pip
 python-pipx
+python-proxmoxer
 python-uv
+restic
 rtkit
 ruby
 rustup
 sassc
+# rustc-wrapper in dot_cargo/config.toml: without this package every cargo build fails.
+sccache
 socat
 solaar
 sops
@@ -77,6 +88,8 @@ sops
 spotify-launcher
 starship
 steam
+# LADSPA limiter used by the headphone-boost PipeWire filter chain.
+swh-plugins
 ttf-jetbrains-mono
 ttf-jetbrains-mono-nerd
 typescript

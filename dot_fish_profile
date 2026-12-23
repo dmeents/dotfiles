@@ -13,6 +13,12 @@ if type -q starship
     starship init fish | source
 end
 
+# --- GPG --------------------------------------------------------------------
+# Lets gpg's pinentry prompt in this terminal (commits and tags are signed).
+if status is-interactive
+    set -gx GPG_TTY (tty)
+end
+
 # --- fzf --------------------------------------------------------------------
 # Ctrl-R history search, Ctrl-T file search, Alt-C cd, plus completions.
 if type -q fzf

@@ -1,0 +1,3 @@
+[build]
+# sccache shares compiled crates between build folders (every worktree, every target dir).
+rustc-wrapper = "sccache"
