@@ -1,0 +1,15 @@
+[Unit]
+Description=Forward localhost:8080 to the Headlamp web UI in k3s
+Documentation=https://headlamp.dev
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Re-resolve the service endpoint and keep the tunnel up; port-forward
+# dies when its chosen pod restarts or the connection drops.
+ExecStart=/usr/local/bin/kubectl port-forward --address 127.0.0.1 -n headlamp service/headlamp 8080:80
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

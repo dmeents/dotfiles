@@ -38,8 +38,8 @@ own governor management and is a deliberate, occasionally-reversed tuning choice
 — exactly the "owned by other tooling / non-routine" case that belongs here.
 
 ### Related Hyprland Configuration
-Gaming-related environment variables live in the spin-provided Hyprland config at
-`~/.config/hypr/config/environment.lua` (supplied by `cachyos-hypr-noctalia`, not tracked
-in this repo). Edit it live if you need to change them.
+Hyprland's own environment variables live in `dot_config/hypr/config/environment.lua`,
+which is tracked in this repo. Gaming/GPU variables live in
+`dot_config/environment.d/gaming.conf`.
 
 **Note:** `ENABLE_LAYER_MESA_ANTI_LAG` is disabled as it can cause stuttering with recent Mesa drivers on AMD GPUs.

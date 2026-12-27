@@ -21,7 +21,7 @@ Run this from an interactive shell — shelly needs to prompt for sudo.
 
 The `cachyos-hypr-noctalia` meta-package and `/etc/skel` supply the whole desktop, so none of it is in this repo:
 
-- Hyprland compositor + its `~/.config/hypr/*.lua` config
+- Hyprland compositor (its `~/.config/hypr/` config is tracked here, based on the spin's)
 - The **Noctalia** shell binary (`noctalia`, v5) — this repo autostarts it with an isolated config/state home via the tracked hypr lua
 - kitty terminal, GTK/Qt theming (adw-gtk3, qt6ct), portals, `uwsm`
 - PipeWire/WirePlumber audio, NetworkManager, Bluetooth

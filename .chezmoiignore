@@ -10,4 +10,10 @@ docs/
 # If `chezmoi add` ever sweeps these up again, do not apply them.
 **/*_preferences.json
 **/private_*.json
-.config/systemd/user/solaar/config.yaml
+# Solaar's device state holds hardware serials.
+.config/solaar/config.yaml
+
+# Headphone boost targets the desktop's onboard audio device by PCI address.
+{{- if ne .machine_type "desktop" }}
+.config/pipewire/filter-chain.conf.d/headphone-boost.conf
+{{- end }}
