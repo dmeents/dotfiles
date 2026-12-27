@@ -83,6 +83,13 @@ width = 900
 [plugins]
 enabled = [ "tordex/processes", "yuuto/arch-updater", "felipeartur/ai-usagebar" ]
 
+# Check for package updates every hour (the plugin default, 0, never checks on
+# its own). It notifies after every check that finds updates, so that is off:
+# the bar count is enough.
+[plugin_settings."yuuto/arch-updater"]
+auto_check_hours = 1
+notify_on_updates = false
+
 # Tray uses a drawer (GUI tweak).
 [widget.tray]
 drawer = true

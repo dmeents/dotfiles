@@ -8,13 +8,18 @@ primary = "anthropic"
 
 [anthropic]
 enabled = true
-{{- if stat (joinPath .chezmoi.homeDir ".claude-max" ".credentials.json") }}
-# This machine keeps the Claude Max OAuth login in CLAUDE_CONFIG_DIR=~/.claude-max
-# (the `claude-max` wrapper); the default ~/.claude/.credentials.json holds the
-# Console API key login, which has no plan quota to report.
+{{- $default := joinPath .chezmoi.homeDir ".claude" ".credentials.json" }}
+{{- $max := joinPath .chezmoi.homeDir ".claude-max" ".credentials.json" }}
+{{- $defaultHasPlan := false }}
+{{- if stat $default }}
+{{-   $defaultHasPlan = not (empty (dig "claudeAiOauth" "subscriptionType" "" (include $default | fromJson))) }}
+{{- end }}
+{{- if and (not $defaultHasPlan) (stat $max) }}
+# ~/.claude has no plan login on this machine, so read the Claude Max login kept
+# in CLAUDE_CONFIG_DIR=~/.claude-max (the `claude-max` wrapper).
 credentials_path = "~/.claude-max/.credentials.json"
 {{- else }}
-# No ~/.claude-max login on this machine: use the default ~/.claude/.credentials.json.
+# Uses the default Claude Code login, ~/.claude/.credentials.json.
 {{- end }}
 
 [copilot]
