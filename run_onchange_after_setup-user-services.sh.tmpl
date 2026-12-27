@@ -4,7 +4,7 @@
 # kubectl, the headlamp service). Re-runs only when this script changes.
 set -uo pipefail
 
-units=(headlamp-forward.service)
+units=(headlamp-forward.service noctalia-update-check.timer)
 {{- if eq .machine_type "desktop" }}
 units+=(filter-chain.service) # headphone boost
 {{- end }}

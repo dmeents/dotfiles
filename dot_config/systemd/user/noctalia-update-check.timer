@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh Noctalia's package count every 15 minutes
+# The plugin's own auto_check_hours only takes whole hours.
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Timer]
+OnCalendar=*:0/15
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,9 @@
+[Unit]
+Description=Ask Noctalia's arch-updater plugin to refresh its package count
+
+[Service]
+Type=oneshot
+# The plugin ignores this while a check or an update is already running.
+# "-": Noctalia not running (e.g. restarting) is not a failure; the next
+# timer tick tries again.
+ExecStart=-/usr/bin/noctalia msg plugin yuuto/arch-updater:service all check
